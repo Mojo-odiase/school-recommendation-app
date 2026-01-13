@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_self">
+  <style>
+    /* Reset and base styles */
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: #f5f5f5;
+      color: #333;
+      line-height: 1.5;
+    }
+
+    /* Layout */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid #ddd;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      color: #2c3e50;
+    }
+
+    .user-info {
+      font-size: 13px;
+      color: #666;
+    }
+
+    .manager-link {
+      margin-left: 10px;
+      color: #3498db;
+      text-decoration: none;
+    }
+
+    /* Cards */
+    .card {
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .card h2 {
+      margin: 0 0 15px 0;
+      font-size: 16px;
+      color: #2c3e50;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Form elements */
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-bottom: 15px;
+    }
+
+    select {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #hospital {
+      max-width: 300px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-group label {
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 5px;
+      color: #555;
+    }
+
+    select, input {
+      padding: 10px 12px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+      background: white;
+    }
+
+    select:focus, input:focus {
+      outline: none;
+      border-color: #3498db;
+    }
+
+    select:disabled {
+      background: #f5f5f5;
+      color: #999;
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-primary {
+      background: #3498db;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #2980b9;
+    }
+
+    .btn-primary:disabled {
+      background: #bdc3c7;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: #ecf0f1;
+      color: #333;
+      margin-right: 10px;
+    }
+
+    .btn-secondary:hover {
+      background: #dde4e6;
+    }
+
+    .btn-small {
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+
+    /* Results */
+    .hidden { display: none; }
+
+    .alert {
+      padding: 15px;
+      border-radius: 4px;
+      margin-bottom: 15px;
+    }
+
+    .alert-error {
+      background: #fdeaea;
+      border: 1px solid #e74c3c;
+      color: #c0392b;
+    }
+
+    .alert-warning {
+      background: #fef9e7;
+      border: 1px solid #f1c40f;
+      color: #9a7b0a;
+    }
+
+    .alert-info {
+      background: #eaf2f8;
+      border: 1px solid #3498db;
+      color: #2471a3;
+    }
+
+    /* School cards */
+    .school-item {
+      border: 1px solid #eee;
+      border-radius: 6px;
+      padding: 15px;
+      margin-bottom: 10px;
+      background: #fafafa;
+    }
+
+    .school-item.fixed {
+      border-color: #9b59b6;
+      background: #f5eef8;
+    }
+
+    .school-item.above-reimbursement {
+      border-color: #e74c3c;
+    }
+
+    .school-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+
+    .school-rank {
+      font-size: 18px;
+      font-weight: bold;
+      color: #3498db;
+      margin-right: 10px;
+    }
+
+    .school-name {
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    .school-badges {
+      display: flex;
+      gap: 5px;
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-weight: 500;
+    }
+
+    .badge-fixed { background: #9b59b6; color: white; }
+    .badge-warning { background: #e74c3c; color: white; }
+    .badge-low-confidence { background: #f39c12; color: white; }
+    .badge-within-range { background: #27ae60; color: white; }
+    .badge-above-threshold { background: #e67e22; color: white; }
+
+    .school-details {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .detail-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .detail-label {
+      color: #888;
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
+    .detail-value {
+      font-weight: 500;
+    }
+
+    .missing-data {
+      color: #999;
+      font-style: italic;
+    }
+
+    /* Historical reference */
+    .historical-ref {
+      background: #f8f9fa;
+      border-left: 3px solid #6c757d;
+      padding: 10px 15px;
+      margin-top: 15px;
+      font-size: 13px;
+    }
+
+    /* Expand buttons */
+    .expand-section {
+      margin-top: 15px;
+      padding-top: 15px;
+      border-top: 1px solid #eee;
+    }
+
+    /* Feedback section */
+    .feedback-section {
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 2px solid #eee;
+    }
+
+    textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+      font-family: inherit;
+      resize: vertical;
+      min-height: 60px;
+    }
+
+    /* Loading spinner */
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 2px solid #f3f3f3;
+      border-top: 2px solid #3498db;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-right: 10px;
+      vertical-align: middle;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header>
+      <h1>School Recommendation Tool</h1>
+      <div class="user-info">
+        <?= userEmail ?>
+        <? if (isManager) { ?>
+          <a href="<?= webAppUrl ?>?page=manager" class="manager-link">Settings</a>
+        <? } ?>
+      </div>
+    </header>
+
+    <!-- Input Form -->
+    <div class="card">
+      <h2>Find Schools</h2>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="state">State</label>
+          <select id="state" onchange="onStateChange()">
+            <option value="">Select state...</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="hospital">Hospital</label>
+          <select id="hospital" disabled onchange="onHospitalChange()">
+            <option value="">Select hospital...</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="vertical">Vertical</label>
+          <select id="vertical">
+            <option value="">Select vertical...</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="examMonth">Exam Month</label>
+          <select id="examMonth">
+            <option value="">Select month...</option>
+          </select>
+        </div>
+      </div>
+
+      <button id="btnGetRecommendations" class="btn btn-primary" onclick="getRecommendations()" disabled>
+        Get Recommendations
+      </button>
+    </div>
+
+    <!-- Results Section -->
+    <div id="resultsSection" class="card hidden">
+      <h2>Recommendations</h2>
+
+      <div id="errorMessage" class="alert alert-error hidden"></div>
+      <div id="escalationMessage" class="alert alert-warning hidden"></div>
+      <div id="fixedMessage" class="alert alert-info hidden"></div>
+
+      <div id="schoolsList"></div>
+
+      <div id="historicalRef" class="historical-ref hidden"></div>
+
+      <div id="expandSection" class="expand-section hidden">
+        <button id="btnShowMore" class="btn btn-secondary btn-small" onclick="showMoreResults()">
+          Show Top 10
+        </button>
+        <button id="btnShowUnused" class="btn btn-secondary btn-small" onclick="showUnusedSchools()">
+          Show Unused Schools
+        </button>
+      </div>
+
+      <div id="unusedSchoolsList" class="hidden" style="margin-top: 15px;"></div>
+
+      <!-- Feedback Section -->
+      <div id="feedbackSection" class="feedback-section hidden">
+        <h2>Record Outcome</h2>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="chosenSchool">Chosen School</label>
+            <select id="chosenSchool" onchange="onChosenSchoolChange()">
+              <option value="">Select outcome...</option>
+              <option value="__escalate__">Escalate to team lead</option>
+              <option value="__defer__">Defer decision</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="reasonCode">Reason</label>
+            <select id="reasonCode">
+              <option value="">Select reason...</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 15px;">
+          <label for="comment">Comment (optional)</label>
+          <textarea id="comment" placeholder="Add any additional notes..."></textarea>
+        </div>
+
+        <button id="btnSubmitFeedback" class="btn btn-primary" onclick="submitFeedback()" disabled>
+          Submit Feedback
+        </button>
+        <span id="feedbackStatus" style="margin-left: 15px; color: #27ae60;"></span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // State
+    var currentLogId = null;
+    var currentResults = null;
+    var isExpanded = false;
+    var isLoading = false;
+
+    // Reason codes
+    var REASON_CODES = [
+      { code: 'cost_acceptable', label: 'Cost acceptable' },
+      { code: 'best_distance', label: 'Best distance option' },
+      { code: 'preferred_relationship', label: 'Existing relationship with school' },
+      { code: 'good_pass_rate', label: 'Good pass rate' },
+      { code: 'strategic_choice', label: 'Strategic importance' },
+      { code: 'only_option', label: 'Only available option' },
+      { code: 'cost_too_high', label: 'Cost too high - escalating' },
+      { code: 'no_suitable_option', label: 'No suitable option - escalating' },
+      { code: 'other', label: 'Other (see comment)' }
+    ];
+
+    // Initialize on load
+    document.addEventListener('DOMContentLoaded', init);
+
+    function init() {
+      google.script.run
+        .withSuccessHandler(onInitialDataLoaded)
+        .withFailureHandler(showError)
+        .getInitialData();
+
+      // Populate reason codes
+      var reasonSelect = document.getElementById('reasonCode');
+      REASON_CODES.forEach(function(r) {
+        var opt = document.createElement('option');
+        opt.value = r.code;
+        opt.textContent = r.label;
+        reasonSelect.appendChild(opt);
+      });
+    }
+
+    function onInitialDataLoaded(response) {
+      if (!response.success) {
+        showError(response.error);
+        return;
+      }
+
+      var data = response.data;
+
+      // Populate states
+      var stateSelect = document.getElementById('state');
+      data.states.forEach(function(s) {
+        var opt = document.createElement('option');
+        opt.value = s;
+        opt.textContent = s;
+        stateSelect.appendChild(opt);
+      });
+
+      // Populate verticals
+      var verticalSelect = document.getElementById('vertical');
+      data.verticals.forEach(function(v) {
+        var opt = document.createElement('option');
+        opt.value = v;
+        opt.textContent = v;
+        verticalSelect.appendChild(opt);
+      });
+
+      // Populate exam months
+      var monthSelect = document.getElementById('examMonth');
+      data.examMonths.forEach(function(m) {
+        var opt = document.createElement('option');
+        opt.value = m;
+        opt.textContent = formatMonth(m);
+        monthSelect.appendChild(opt);
+      });
+
+      // Add change listeners for vertical and examMonth
+      verticalSelect.addEventListener('change', updateButtonState);
+      monthSelect.addEventListener('change', updateButtonState);
+
+      // Update button state now that data is loaded
+      updateButtonState();
+    }
+
+    function onStateChange() {
+      var state = document.getElementById('state').value;
+      var hospitalSelect = document.getElementById('hospital');
+
+      // Reset hospital
+      hospitalSelect.innerHTML = '<option value="">Loading...</option>';
+      hospitalSelect.disabled = true;
+      updateButtonState();
+
+      if (!state) {
+        hospitalSelect.innerHTML = '<option value="">Select hospital...</option>';
+        return;
+      }
+
+      google.script.run
+        .withSuccessHandler(function(response) {
+          hospitalSelect.innerHTML = '<option value="">Select hospital...</option>';
+          if (response.success) {
+            response.data.forEach(function(h) {
+              var opt = document.createElement('option');
+              opt.value = h.id;
+              opt.textContent = h.name;
+              hospitalSelect.appendChild(opt);
+            });
+          }
+          hospitalSelect.disabled = false;
+          updateButtonState();
+        })
+        .withFailureHandler(showError)
+        .getHospitalsByState(state);
+    }
+
+    function onHospitalChange() {
+      updateButtonState();
+    }
+
+    function updateButtonState() {
+      // Don't re-enable button if a request is in progress
+      if (isLoading) return;
+
+      var state = document.getElementById('state').value;
+      var hospital = document.getElementById('hospital').value;
+      var vertical = document.getElementById('vertical').value;
+      var examMonth = document.getElementById('examMonth').value;
+
+      var btn = document.getElementById('btnGetRecommendations');
+      btn.disabled = !(state && hospital && vertical && examMonth);
+    }
+
+    function getRecommendations() {
+      // Prevent double-clicks
+      if (isLoading) return;
+
+      var params = {
+        state: document.getElementById('state').value,
+        hospitalId: document.getElementById('hospital').value,
+        vertical: document.getElementById('vertical').value,
+        examMonth: document.getElementById('examMonth').value,
+        showExpanded: isExpanded
+      };
+
+      var btn = document.getElementById('btnGetRecommendations');
+      isLoading = true;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="loading"></span>Loading...';
+
+      // Reset results
+      hideAllMessages();
+      document.getElementById('resultsSection').classList.remove('hidden');
+
+      google.script.run
+        .withSuccessHandler(onRecommendationsLoaded)
+        .withFailureHandler(function(err) {
+          isLoading = false;
+          btn.disabled = false;
+          btn.textContent = 'Get Recommendations';
+          showError(err);
+        })
+        .getRecommendations(params);
+    }
+
+    function onRecommendationsLoaded(response) {
+      var btn = document.getElementById('btnGetRecommendations');
+      isLoading = false;
+      btn.disabled = false;
+      btn.textContent = 'Get Recommendations';
+
+      if (!response.success) {
+        showError(response.error);
+        return;
+      }
+
+      currentResults = response.data;
+      currentLogId = response.data.logId;
+
+      renderResults(response.data);
+    }
+
+    function renderResults(data) {
+      hideAllMessages();
+
+      var schoolsList = document.getElementById('schoolsList');
+      schoolsList.innerHTML = '';
+
+      // Handle escalation
+      if (data.type === 'escalation') {
+        var escMsg = document.getElementById('escalationMessage');
+        escMsg.innerHTML = '<strong>Escalation Required:</strong> ' + data.escalation.reason;
+        escMsg.classList.remove('hidden');
+        document.getElementById('expandSection').classList.add('hidden');
+      }
+      // Handle fixed school
+      else if (data.type === 'fixed') {
+        var fixedMsg = document.getElementById('fixedMessage');
+        fixedMsg.innerHTML = '<strong>Fixed Connection:</strong> ' +
+          (data.fixedReason || 'This hospital has a fixed school assignment.');
+        fixedMsg.classList.remove('hidden');
+
+        schoolsList.appendChild(createSchoolCard(data.fixedSchool, true));
+        document.getElementById('expandSection').classList.add('hidden');
+      }
+      // Handle ranked results
+      else if (data.type === 'ranked') {
+        data.rankedSchools.forEach(function(school) {
+          schoolsList.appendChild(createSchoolCard(school, false));
+        });
+
+        // Show expand buttons if more available
+        var expandSection = document.getElementById('expandSection');
+        if (data.totalEligible > data.rankedSchools.length) {
+          expandSection.classList.remove('hidden');
+          document.getElementById('btnShowMore').classList.toggle('hidden', isExpanded);
+        } else {
+          expandSection.classList.add('hidden');
+        }
+      }
+
+      // Show historical reference
+      if (data.historical) {
+        var histRef = document.getElementById('historicalRef');
+        histRef.innerHTML = '<strong>Historical Reference:</strong> ' +
+          data.historical.schoolName +
+          ' (most chosen in past 12 months: ' + data.historical.count + ' times)';
+        histRef.classList.remove('hidden');
+      }
+
+      // Show feedback section
+      document.getElementById('feedbackSection').classList.remove('hidden');
+      populateChosenSchoolDropdown(data);
+      document.getElementById('feedbackStatus').textContent = '';
+    }
+
+    function createSchoolCard(school, isFixed) {
+      var div = document.createElement('div');
+      div.className = 'school-item' +
+        (isFixed ? ' fixed' : '') +
+        (school.aboveReimbursement ? ' above-reimbursement' : '');
+
+      // Header with rank and name
+      var badges = '';
+      if (isFixed) badges += '<span class="badge badge-fixed">Fixed</span>';
+      if (school.aboveReimbursement) badges += '<span class="badge badge-warning">Above ' + school.reimbursementThreshold + '</span>';
+      if (school.lowConfidence) badges += '<span class="badge badge-low-confidence">Low Confidence</span>';
+      if (school.distanceStatus === 'WITHIN_RANGE') badges += '<span class="badge badge-within-range">In Range</span>';
+      if (school.distanceStatus === 'ABOVE_THRESHOLD') badges += '<span class="badge badge-above-threshold">Far</span>';
+
+      div.innerHTML =
+        '<div class="school-header">' +
+          '<div>' +
+            '<span class="school-rank">#' + school.rank + '</span>' +
+            '<span class="school-name">' + school.schoolName + '</span>' +
+          '</div>' +
+          '<div class="school-badges">' + badges + '</div>' +
+        '</div>' +
+        '<div class="school-details">' +
+          '<div class="detail-item">' +
+            '<span class="detail-label">Total Cost</span>' +
+            '<span class="detail-value">' + formatCurrency(school.costTotal) + '</span>' +
+          '</div>' +
+          '<div class="detail-item">' +
+            '<span class="detail-label">Distance</span>' +
+            '<span class="detail-value">' + (school.distanceKm !== null ? school.distanceKm + ' km' : '<span class="missing-data">Unknown</span>') + '</span>' +
+          '</div>' +
+          '<div class="detail-item">' +
+            '<span class="detail-label">Pass Rate</span>' +
+            '<span class="detail-value">' + (school.passRate !== null ? school.passRate + '%' : '<span class="missing-data">N/A</span>') + '</span>' +
+          '</div>' +
+          '<div class="detail-item">' +
+            '<span class="detail-label">Importance</span>' +
+            '<span class="detail-value">' + (school.strategicImportance !== null ? school.strategicImportance + '/5' : '<span class="missing-data">N/A</span>') + '</span>' +
+          '</div>' +
+          '<div class="detail-item">' +
+            '<span class="detail-label">Score</span>' +
+            '<span class="detail-value">' + school.score.toFixed(0) + '</span>' +
+          '</div>' +
+        '</div>' +
+        (school.missingData && school.missingData.length > 0 ?
+          '<div style="margin-top: 10px; font-size: 12px; color: #999;">Missing: ' + school.missingData.join(', ') + '</div>' : '');
+
+      return div;
+    }
+
+    function showMoreResults() {
+      isExpanded = true;
+      getRecommendations();
+    }
+
+    function showUnusedSchools() {
+      var hospitalId = document.getElementById('hospital').value;
+      var vertical = document.getElementById('vertical').value;
+
+      var btn = document.getElementById('btnShowUnused');
+      btn.disabled = true;
+      btn.textContent = 'Loading...';
+
+      google.script.run
+        .withSuccessHandler(function(response) {
+          btn.disabled = false;
+          btn.textContent = 'Show Unused Schools';
+
+          if (!response.success) {
+            showError(response.error);
+            return;
+          }
+
+          renderUnusedSchools(response.data);
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          btn.textContent = 'Show Unused Schools';
+          showError(err);
+        })
+        .getUnusedSchools(hospitalId, vertical, 5);
+    }
+
+    function renderUnusedSchools(schools) {
+      var container = document.getElementById('unusedSchoolsList');
+      container.innerHTML = '<h3 style="font-size: 14px; margin-bottom: 10px;">Unused Schools (by distance)</h3>';
+
+      if (schools.length === 0) {
+        container.innerHTML += '<p style="color: #999;">No unused schools found for this vertical.</p>';
+      } else {
+        schools.forEach(function(school) {
+          var div = document.createElement('div');
+          div.className = 'school-item';
+          div.innerHTML =
+            '<div class="school-header">' +
+              '<span class="school-name">' + school.schoolName + '</span>' +
+              '<span class="badge badge-low-confidence">Unused</span>' +
+            '</div>' +
+            '<div class="school-details">' +
+              '<div class="detail-item">' +
+                '<span class="detail-label">Distance</span>' +
+                '<span class="detail-value">' + (school.distanceKm !== null ? school.distanceKm + ' km' : 'Unknown') + '</span>' +
+              '</div>' +
+            '</div>';
+          container.appendChild(div);
+        });
+      }
+
+      container.classList.remove('hidden');
+    }
+
+    function populateChosenSchoolDropdown(data) {
+      var select = document.getElementById('chosenSchool');
+      select.innerHTML =
+        '<option value="">Select outcome...</option>' +
+        '<option value="__escalate__">Escalate to team lead</option>' +
+        '<option value="__defer__">Defer decision</option>';
+
+      // Add ranked schools
+      var schools = data.type === 'fixed' ? [data.fixedSchool] : data.rankedSchools;
+      schools.forEach(function(school) {
+        var opt = document.createElement('option');
+        opt.value = school.schoolId + '|' + school.rank;
+        opt.textContent = '#' + school.rank + ' - ' + school.schoolName;
+        select.appendChild(opt);
+      });
+
+      updateFeedbackButtonState();
+    }
+
+    function onChosenSchoolChange() {
+      updateFeedbackButtonState();
+    }
+
+    function updateFeedbackButtonState() {
+      var chosen = document.getElementById('chosenSchool').value;
+      document.getElementById('btnSubmitFeedback').disabled = !chosen;
+    }
+
+    function submitFeedback() {
+      var chosenValue = document.getElementById('chosenSchool').value;
+      var reasonCode = document.getElementById('reasonCode').value;
+      var comment = document.getElementById('comment').value;
+
+      var decision, chosenSchoolId, chosenRank;
+
+      if (chosenValue === '__escalate__') {
+        decision = 'escalated';
+        chosenSchoolId = '';
+        chosenRank = '';
+      } else if (chosenValue === '__defer__') {
+        decision = 'deferred';
+        chosenSchoolId = '';
+        chosenRank = '';
+      } else {
+        decision = 'selected';
+        var parts = chosenValue.split('|');
+        chosenSchoolId = parts[0];
+        chosenRank = parts[1];
+      }
+
+      var btn = document.getElementById('btnSubmitFeedback');
+      btn.disabled = true;
+      btn.textContent = 'Submitting...';
+
+      google.script.run
+        .withSuccessHandler(function(response) {
+          btn.textContent = 'Submit Feedback';
+          if (response.success) {
+            document.getElementById('feedbackStatus').textContent = 'Feedback recorded!';
+            btn.disabled = true;
+          } else {
+            showError(response.error);
+            btn.disabled = false;
+          }
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          btn.textContent = 'Submit Feedback';
+          showError(err);
+        })
+        .submitFeedback({
+          logId: currentLogId,
+          chosenSchoolId: chosenSchoolId,
+          chosenRank: chosenRank,
+          decision: decision,
+          reasonCode: reasonCode,
+          comment: comment
+        });
+    }
+
+    // Helpers
+    function hideAllMessages() {
+      document.getElementById('errorMessage').classList.add('hidden');
+      document.getElementById('escalationMessage').classList.add('hidden');
+      document.getElementById('fixedMessage').classList.add('hidden');
+      document.getElementById('historicalRef').classList.add('hidden');
+      document.getElementById('unusedSchoolsList').classList.add('hidden');
+    }
+
+    function showError(message) {
+      var errDiv = document.getElementById('errorMessage');
+      errDiv.textContent = typeof message === 'string' ? message : message.message || 'An error occurred';
+      errDiv.classList.remove('hidden');
+    }
+
+    function formatMonth(yyyymm) {
+      var parts = yyyymm.split('-');
+      var date = new Date(parts[0], parseInt(parts[1]) - 1);
+      return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long' });
+    }
+
+    function formatCurrency(value) {
+      if (value === null || value === undefined) return 'N/A';
+      return new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(value);
+    }
+  </script>
+</body>
+</html>

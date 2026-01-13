@@ -1,0 +1,25 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+
+# Clasp (Google Apps Script CLI)
+.clasp.json
+.clasprc.json
+
+# Node modules (if using clasp)
+node_modules/
